@@ -28,7 +28,14 @@ CONFIGS=( "$SRC/configs/an7581.config" "$SRC/configs/release.config" "$ROOT/conf
 if [ "$WITH_DOCKER" = "true" ] && [ -f "$ROOT/configs/docker.config" ]; then
   CONFIGS+=( "$ROOT/configs/docker.config" )
 fi
-./scripts/kconfig.pl + "${CONFIGS[@]}" > .config
+# kconfig.pl 的 '+' 是二元前缀运算符（一次仅接受 2 个文件）；
+# 直接传 3+ 个文件会触发 die "Parse error"（退出码 255）。
+# 因此逐级两两合并：后一个文件覆盖前一个。
+cp -f "${CONFIGS[0]}" .config
+for cfg in "${CONFIGS[@]:1}"; do
+  ./scripts/kconfig.pl + .config "$cfg" > .config.merge
+  mv -f .config.merge .config
+done
 echo "kconfig 合并完成: ${#CONFIGS[@]} 个配置文件 (WITH_DOCKER=$WITH_DOCKER)"
 
 # 2. 上游工作流附加的 BTF/KPROBES 内核选项（保持与上游一致）
