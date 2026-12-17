@@ -72,8 +72,6 @@ env:
 jobs:
   build:
     name: Build AN7581 All PON Models
-    # 临时暂停开关（2026-12-18）：取消在途编译后防止再次自动编译；恢复时删除本行即可
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     permissions:
