@@ -18,9 +18,12 @@ mkdir -p "$PKG_DIR"
 KZ_TMP="$(mktemp -d)/small"
 if git clone --depth 1 -b main https://github.com/kenzok8/small-package.git "$KZ_TMP" >/dev/null 2>&1; then
   for p in easytier easytier-noweb luci-app-easytier ddnsto luci-app-ddnsto; do
-    if [ -f "$KZ_TMP/$p/Makefile" ]; then
+    # 兼容两种布局：<p>/Makefile 或 <p>/<p>/Makefile（kenzok8 的 luci-app-easytier 为嵌套布局）
+    SRC_P="$KZ_TMP/$p"
+    [ -f "$SRC_P/Makefile" ] || SRC_P="$KZ_TMP/$p/$p"
+    if [ -f "$SRC_P/Makefile" ]; then
       rm -rf "$PKG_DIR/$p"
-      cp -r "$KZ_TMP/$p" "$PKG_DIR/$p"
+      cp -r "$SRC_P" "$PKG_DIR/$p"
       echo "✅ $p -> $PKG_DIR/$p (kenzok8/small-package)"
     else
       echo "::warning::kenzok8 源未找到 $p，跳过"
@@ -28,6 +31,8 @@ if git clone --depth 1 -b main https://github.com/kenzok8/small-package.git "$KZ
   done
   if [ -f "$KZ_TMP/version.mk" ]; then
     cp -f "$KZ_TMP/version.mk" "$PKG_DIR/version.mk" 2>/dev/null || true
+  elif [ -f "$KZ_TMP/luci-app-easytier/version.mk" ]; then
+    cp -f "$KZ_TMP/luci-app-easytier/version.mk" "$PKG_DIR/version.mk" 2>/dev/null || true
   fi
 else
   echo "::warning::kenzok8/small-package 拉取失败，EasyTier / ddnsto 将不可用"
