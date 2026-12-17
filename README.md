@@ -44,7 +44,8 @@ AN7581 平台的社区固件修复集中在 `wuziwei/ponwrt-AN7581`（内置 pbs
 | 来源 | 地址 | 说明 |
 |---|---|---|
 | 主源码（基线） | [`wuziwei/ponwrt-AN7581`](https://github.com/wuziwei/ponwrt-AN7581) | `master`；Linux 6.18，全 12 款机型，含大量驱动/稳定性修复 |
-| 上游源头 | [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt) | AN7581/AN7583 驱动基础 |
+| 上游源头 | [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt) | AN7581/AN7583 驱动基础（`wuziwei/ponwrt-AN7581` 为其 GitHub fork，直接继承） |
+| 同源 fork（已并入基线） | [`qwe-qaq/ponwrt`](https://github.com/qwe-qaq/ponwrt) | `pbs05/ponwrt` 的并行 fork；其 AN4475-G2、HM2004-DU/FTTR、MT7916 WED/NPU 与 fullcone 等改动已并入基线 `wuziwei/ponwrt-AN7581`，无需单独引入 |
 | 官方 feeds | `immortalwrt/packages`、`immortalwrt/luci`、`openwrt/routing`、`openwrt/telephony`、`openwrt/video` | 由上游 `feeds.conf.default` 提供 |
 | PON 驱动/用户态 | `pbs05/openwrt-pon-drivers`、`pbs05/openwrt-pon-userspace` | PON MAC/OLT 兼容 |
 | 第三方软件包 | [`kenzok8/small-package`](https://github.com/kenzok8/small-package) | EasyTier（`easytier`/`easytier-noweb`/`luci-app-easytier`）、`ddnsto`/`luci-app-ddnsto` |

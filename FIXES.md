@@ -86,7 +86,8 @@
 
 ## D. 主要贡献来源
 
-- [`wuziwei/ponwrt-AN7581`](https://github.com/wuziwei/ponwrt-AN7581)（基线）、[`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（上游底座）
+- [`wuziwei/ponwrt-AN7581`](https://github.com/wuziwei/ponwrt-AN7581)（基线）、[`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（上游底座，基线为其 fork）
+- [`qwe-qaq/ponwrt`](https://github.com/qwe-qaq/ponwrt)：同为 `pbs05/ponwrt` 的 fork；其提交（`22661e0` HM2004-DU fttr0 MAC、`09c57c2` AN4475-G2 支持、`84139d7` HM2004-DU DTS 拆分/no-fttr、`49b6ce8` MT7916 WED/NPU 与 fullcone 修复等）已并入基线历史，随编译自动纳入
 - 社区 PR/作者：`Enceka`、`excelwang`、`shb110119`、`yomiel-s`、`LazuliKao/qwe-qaq`、`huladabang`、`ztb666ai`、`NNdroid`、`oenhu`、`1018ji`、`legna05`、`OpenONU` 等
 - 第三方包：`kenzok8/small-package`、`FUjr/QModem`、ImmortalWrt `packages/luci`
 - 编译模板与软件集：`squallmp5-maker/RTL9617C-ME`、`luxinxin0378-create/rtl9617c-youhua`
