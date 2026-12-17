@@ -66,7 +66,8 @@ PassWall、OpenClash、ddns-go、luci-app-dockerman 等由 ImmortalWrt feeds 直
 | 网络工具 | kmod-nf-flow、kmod-nft-offload、kmod-tun、ip-full、curl、mtr-nojson、iw、wget-ssl |
 | 本地化 | 简体中文（`LUCI_LANG_zh_Hans`）、时区 CST-8 / NTP 阿里+谷歌（编译期固化） |
 | **Docker** | `dockerd` + `docker` CLI + `luci-app-dockerman`（详见下节） |
-| 上游自带 | honk eBPF 透明代理、hqos、airoha-npu 看板、MaoFan 仪表盘、rtp2httpd、tempinfo/cpuusage 等一律保留 |
+| Airoha NPU 状态页 | **Enceka 改进版 [`luci-app-airoha-npu`](https://github.com/Enceka/luci-app-airoha-npu) v1.4.0**（`diy-part1.sh` 替换上游内置 v1.0.1）：NPU / CPU 频率与超频、Frame Engine、PPE 硬件流表、实时转发驾驶舱；中文语言包 |
+| 上游自带 | honk eBPF 透明代理、hqos、MaoFan 仪表盘、rtp2httpd、tempinfo/cpuusage 等一律保留 |
 
 > 与 RTL9617C-ME 的差异：**去掉了 RTL9617C 硬件专属包**（`luci-app-rtl9617c-qos-v2`、`-pe`、`-pon`、`-fxs`、`kmod-rtl9617c-fxs`、`rtl9617c-fxs-tools`、`kmod-sound-core`），它们在 AN7581 上不存在/无意义。
 
@@ -114,7 +115,7 @@ PassWall、OpenClash、ddns-go、luci-app-dockerman 等由 ImmortalWrt feeds 直
 │   ├── docker-kernel.config           # 无 KERNEL_* 符号的内核项（BRIDGE_NETFILTER 等）
 │   └── ucode/mac80211.uc              # 默认 SSID 按型号命名 + 国家码 CN（编译期固化）
 ├── scripts/
-│   ├── diy-part1.sh                   # 拉 kenzok8（easytier/ddnsto）
+│   ├── diy-part1.sh                   # 拉 kenzok8（easytier/ddnsto）+ Enceka luci-app-airoha-npu
 │   ├── diy-part2.sh                   # 时区/NTP、SSID、版本信息固化
 │   ├── prepare-config.sh              # 合并上游 config + 本仓库 config + 内核补丁
 │   └── defconfig.sh                   # make defconfig + 校验机型/关键包/Docker
