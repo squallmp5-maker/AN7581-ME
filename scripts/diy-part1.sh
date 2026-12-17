@@ -9,7 +9,7 @@
 #       * easytier / easytier-noweb / luci-app-easytier  (kenzok8/small-package)
 #       * ddnsto / luci-app-ddnsto                       (kenzok8/small-package)
 #   - luci-app-airoha-npu：上游内置 v1.0.1，这里替换为 Enceka 改进版
-#     （默认 main；可用 NPU_LUCI_REF 指定分支/tag，如 feature/realtime-ui）
+#     （默认 feature/qdma-cma-pool 分支；可用 NPU_LUCI_REF 指定其它分支/tag）
 set -u
 
 PKG_DIR="package/custom"
@@ -42,7 +42,7 @@ fi
 
 # ---- Enceka 改进版 luci-app-airoha-npu：替换上游内置 package/luci-app-airoha-npu (v1.0.1) ----
 NPU_LUCI_REPO="${NPU_LUCI_REPO:-https://github.com/Enceka/luci-app-airoha-npu.git}"
-NPU_LUCI_REF="${NPU_LUCI_REF:-main}"
+NPU_LUCI_REF="${NPU_LUCI_REF:-feature/qdma-cma-pool}"
 NPU_TMP="$(mktemp -d)/luci-app-airoha-npu"
 if git clone --depth 1 -b "$NPU_LUCI_REF" "$NPU_LUCI_REPO" "$NPU_TMP" >/dev/null 2>&1; then
   if [ -f "$NPU_TMP/Makefile" ]; then
