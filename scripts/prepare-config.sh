@@ -38,6 +38,19 @@ for cfg in "${CONFIGS[@]:1}"; do
 done
 echo "kconfig 合并完成: ${#CONFIGS[@]} 个配置文件 (WITH_DOCKER=$WITH_DOCKER)"
 
+# 1.5 机型筛选：TARGET_DEVICE 默认只编译 fiberhome_hg5585f-cu（联通版）；填 all 保留上游全部机型
+TARGET_DEVICE="${TARGET_DEVICE:-fiberhome_hg5585f-cu}"
+if [ "$TARGET_DEVICE" != "all" ]; then
+  # PER_DEVICE_ROOTFS 模式以 CONFIG_TARGET_DEVICE_* 为准：先全部取消，再只选回目标机型
+  sed -i -E 's/^CONFIG_TARGET_DEVICE_(airoha_an7581_DEVICE_.*)=y$/# CONFIG_TARGET_DEVICE_\1 is not set/' .config
+  if ! grep -q "^# CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${TARGET_DEVICE} is not set$" .config; then
+    echo "::error::未知机型 TARGET_DEVICE=${TARGET_DEVICE}（上游 an7581.config 无此设备）"
+    exit 1
+  fi
+  sed -i "s/^# CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${TARGET_DEVICE} is not set$/CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${TARGET_DEVICE}=y/" .config
+  echo "机型筛选完成: 仅编译 ${TARGET_DEVICE}（其余机型已取消选中）"
+fi
+
 # 2. 上游工作流附加的 BTF/KPROBES 内核选项（保持与上游一致）
 sed -i '/^CONFIG_KERNEL_DEBUG_INFO_REDUCED=/d' .config
 cat >> .config <<'EOF'

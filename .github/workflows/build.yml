@@ -1,7 +1,8 @@
 name: Build AN7581 All PON Models
 
 # 云端拉取 wuziwei/ponwrt-AN7581 (ImmortalWrt / Linux 6.18) 最新 master 源码，
-# 叠加本仓库的软件配置与 Docker 支持，一次编译输出全部 12 款 AN7581 PON 机型固件。
+# 叠加本仓库的软件配置与 Docker 支持；默认只编译 fiberhome_hg5585f-cu（联通版），
+# device=all 时编译上游全部 12 款 AN7581 PON 机型。
 # 源码不入库；上游一有新修复，下次编译自动纳入。
 
 on:
@@ -31,6 +32,11 @@ on:
         default: "false"
         type: choice
         options: ["false", "true"]
+      device:
+        description: "编译机型：默认仅 fiberhome_hg5585f-cu（联通版）；填 all 编译全部 12 款"
+        required: false
+        default: "fiberhome_hg5585f-cu"
+        type: string
   push:
     branches: [main]
     paths:
@@ -54,6 +60,7 @@ env:
   CACHE_MODE: ${{ github.event.inputs.cache_mode || '使用缓存' }}
   UPLOAD_RELEASE: ${{ github.event.inputs.upload_release || 'true' }}
   APPLY_OPTIONAL_PATCHES: ${{ github.event.inputs.apply_optional_patches || 'false' }}
+  TARGET_DEVICE: ${{ github.event.inputs.device || 'fiberhome_hg5585f-cu' }}
 
 jobs:
   build:
@@ -230,7 +237,7 @@ jobs:
             echo "- 基线源码: \`wuziwei/ponwrt-AN7581\` @ \`${UPSTREAM_SHA}\`（ImmortalWrt / Linux 6.18）"
             echo "- Docker: ${DOCKER_NOTE}"
             echo "- 包装仓 commit: \`${GITHUB_SHA}\`"
-            echo "- 包含机型: 12 款 AN7581 PON 机型（见仓库 README 机型表）"
+            echo "- 包含机型: ${TARGET_DEVICE}（all = 上游全部 12 款；单机型时只出该机型）"
             echo "- 校验: 见 \`sha256sums.txt\` 与每个产物的 \`.sha256\`"
             echo "- 刷机前备份原厂分区与 WiFi 校准数据，确认 Release 内文件名对应你的机型"
           } > release_notes.md

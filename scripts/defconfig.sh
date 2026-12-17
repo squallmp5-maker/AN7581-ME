@@ -18,18 +18,27 @@ grep -q '^CONFIG_TARGET_airoha_an7581=y' .config || { echo "::error::未选中 C
 grep -q '^CONFIG_TARGET_MULTI_PROFILE=y' .config || { echo "::error::CONFIG_TARGET_MULTI_PROFILE 未启用"; exit 1; }
 grep -q '^CONFIG_TARGET_PER_DEVICE_ROOTFS=y' .config || { echo "::error::CONFIG_TARGET_PER_DEVICE_ROOTFS 未启用"; exit 1; }
 
-# 机型数量：上游 12 款 PON 型号（2 个未并入 an7581.mk 的 usb-sfp 条目会在 defconfig 被丢弃）
+# 机型数量：默认只编 TARGET_DEVICE 指定的单机型；TARGET_DEVICE=all 时校验上游全机型
+TARGET_DEVICE="${TARGET_DEVICE:-fiberhome_hg5585f-cu}"
 N=$(grep -c '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_.*=y$' .config || true)
-echo "已选机型数量: $N"
-if [ "$N" -lt 10 ]; then
-  echo "::error::机型数量异常（$N 个），应接近 12 款"
-  grep '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_' .config || true
-  exit 1
+echo "已选机型数量: $N (TARGET_DEVICE=$TARGET_DEVICE)"
+if [ "$TARGET_DEVICE" = "all" ]; then
+  if [ "$N" -lt 10 ]; then
+    echo "::error::机型数量异常（$N 个），应接近 12 款"
+    grep '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_' .config || true
+    exit 1
+  fi
+  grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_fiberhome_hg5585f-ct=y$' .config || \
+    echo "::warning::主力机型 fiberhome_hg5585f-ct 未被选中"
+  grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_fiberhome_hg5585f-cu=y$' .config || \
+    echo "::warning::fiberhome_hg5585f-cu 未被选中"
+else
+  if [ "$N" -ne 1 ] || ! grep -q "^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${TARGET_DEVICE}=y$" .config; then
+    echo "::error::单机型校验失败：期望仅 CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${TARGET_DEVICE}=y，实际 $N 款被选中"
+    grep '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_.*=y$' .config || true
+    exit 1
+  fi
 fi
-grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_fiberhome_hg5585f-ct=y$' .config || \
-  echo "::warning::主力机型 fiberhome_hg5585f-ct 未被选中"
-grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_fiberhome_hg5585f-cu=y$' .config || \
-  echo "::warning::fiberhome_hg5585f-cu 未被选中"
 
 # 简体中文
 grep -q '^CONFIG_LUCI_LANG_zh_Hans=y' .config || \
