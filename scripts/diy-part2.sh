@@ -1,14 +1,14 @@
 #!/bin/bash
 # diy-part2.sh — 默认值定制（编译期固化，无开机脚本、无补丁）
 #   1) 时区/NTP：固化到 config_generate（不影响首次开机的面板灯生成）
-#   2) 固件版本：追加作者与构建时间
+#   2) 固件版本：追加作者与构建日期（squallmp5.YYYY-MM-DD，不含时分）
 #   3) 默认 SSID/国家码：固化 mac80211.uc（机型占位符由本脚本替换）
 # 运行目录：上游源码根目录 (openwrt/)；时机：.config 已写入、make defconfig 之前。
 set -euo pipefail
 
-FW_AUTHOR="${FW_AUTHOR:-squallmp5-maker}"
+FW_AUTHOR="${FW_AUTHOR:-squallmp5}"
 MODEL_SSID="${MODEL_SSID:-AN7581}"
-FW_BUILD_TIME="${FW_BUILD_TIME:-}"
+FW_BUILD_DATE="${FW_BUILD_DATE:-}"
 GITHUB_WORKSPACE="${GITHUB_WORKSPACE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 echo "=========================================="
@@ -44,12 +44,12 @@ else
   echo "::warning::未找到 mac80211.uc 固化文件，使用上游默认 SSID（可开机后手动改）"
 fi
 
-# 3. 固件版本信息：作者 + 构建时间
-[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d %H:%M')"
+# 3. 固件版本信息：作者 + 构建日期（只要日期，不带时分）
+[ -z "$FW_BUILD_DATE" ] && FW_BUILD_DATE="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d')"
 VER_CODE="$(sed -n 's/^CONFIG_VERSION_CODE="\(.*\)"$/\1/p' .config 2>/dev/null || true)"
 if [ -n "$VER_CODE" ]; then DESC_BODY='%D %V %C'; else DESC_BODY='%D %V'; fi
-FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} · ${FW_AUTHOR} · ${FW_BUILD_TIME}'"
-OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} · ${FW_AUTHOR} · ${FW_BUILD_TIME}\""
+FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} · ${FW_AUTHOR}.${FW_BUILD_DATE}'"
+OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} · ${FW_AUTHOR}.${FW_BUILD_DATE}\""
 export FW_DESC_LINE OSREL_LINE
 
 replace_line() {

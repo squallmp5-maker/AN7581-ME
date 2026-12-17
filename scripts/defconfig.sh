@@ -54,6 +54,17 @@ for p in luci-app-passwall luci-app-openclash easytier luci-app-easytier \
   fi
 done
 
+# 本次新增：XxEasyMesh / Lucky / mosdns 必须进最终固件（缺一即硬失败，避免被 defconfig 静默剔除）
+MISSING_NEW=""
+for p in xxeasymesh luci-app-xxeasymesh lucky luci-app-lucky mosdns luci-app-mosdns geo2txt; do
+  grep -q "^CONFIG_PACKAGE_${p}=y" .config || MISSING_NEW="$MISSING_NEW $p"
+done
+if [ -n "$MISSING_NEW" ]; then
+  echo "::error::本次要求新增的软件包未启用（拉取失败/依赖不满足/未进索引）:$MISSING_NEW"
+  exit 1
+fi
+echo "XxEasyMesh / Lucky / mosdns 配置校验通过"
+
 # PassWall 只应保留 Xray
 grep -q '^CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y' .config && \
   echo "PassWall 内置 Xray 校验通过" || \
