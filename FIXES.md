@@ -52,6 +52,7 @@
 |---|---|---|
 | MaoFan v1.3.0 主题/仪表盘（含零正则 conntrack 快路径 `patches/06`） | huladabang / wuziwei | 默认主题与实时监控 |
 | `luci-app-airoha-npu`、`tempinfo` 三温、`cpuusage` 四核占用 | ztb666ai / wuziwei | AN7581 硬件观测 |
+| **`luci-app-airoha-npu` 升级为 Enceka 改进版 v1.4.0**（替换上游内置 v1.0.1） | Enceka | 多板卡自适应 NPU/CPU/Frame Engine/PPE 实时驾驶舱、中文界面；由 `diy-part1.sh` 拉取并替换 `package/luci-app-airoha-npu` |
 | 刷机断连等待修复（`patches/04`） | wuziwei | 保留配置较大时不过早刷新 |
 | Rust `download-ci-llvm=false` + host LLVM 目标裁剪 `AArch64;X86` | OpenONU / wuziwei | 避免 404、冷编提速约 75% |
 
@@ -90,5 +91,5 @@
 - [`wuziwei/ponwrt-AN7581`](https://github.com/wuziwei/ponwrt-AN7581)（基线）、[`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（上游底座，基线为其 fork）
 - [`qwe-qaq/ponwrt`](https://github.com/qwe-qaq/ponwrt)：同为 `pbs05/ponwrt` 的 fork；其提交（`22661e0` HM2004-DU fttr0 MAC、`09c57c2` AN4475-G2 支持、`84139d7` HM2004-DU DTS 拆分/no-fttr、`49b6ce8` MT7916 WED/NPU 与 fullcone 修复等）已并入基线历史，随编译自动纳入
 - 社区 PR/作者：`Enceka`、`excelwang`、`shb110119`、`yomiel-s`、`LazuliKao/qwe-qaq`、`huladabang`、`ztb666ai`、`NNdroid`、`oenhu`、`1018ji`、`legna05`、`OpenONU` 等
-- 第三方包：`kenzok8/small-package`、ImmortalWrt `packages/luci`
+- 第三方包：`kenzok8/small-package`、[`Enceka/luci-app-airoha-npu`](https://github.com/Enceka/luci-app-airoha-npu)、ImmortalWrt `packages/luci`
 - 编译模板与软件集：`squallmp5-maker/RTL9617C-ME`、`luxinxin0378-create/rtl9617c-youhua`
