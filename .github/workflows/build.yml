@@ -3,6 +3,7 @@ name: Build AN7581 All PON Models
 # 云端拉取 wuziwei/ponwrt-AN7581 (ImmortalWrt / Linux 6.18) 最新 master 源码，
 # 叠加本仓库的软件配置与 Docker 支持；默认只编译 fiberhome_hg5585f-cu（联通版），
 # device=all 时编译上游全部 12 款 AN7581 PON 机型。
+# NPU 状态页用 Enceka/luci-app-airoha-npu（diy-part1.sh 替换上游内置版），npu_luci_ref 可指定分支。
 # 源码不入库；上游一有新修复，下次编译自动纳入。
 
 on:
@@ -37,6 +38,11 @@ on:
         required: false
         default: "fiberhome_hg5585f-cu"
         type: string
+      npu_luci_ref:
+        description: "Enceka/luci-app-airoha-npu 分支或 tag（默认 main；另有 exp/npu-audit、feature/qdma-cma-pool、feature/realtime-ui）"
+        required: false
+        default: "main"
+        type: string
   push:
     branches: [main]
     paths:
@@ -61,6 +67,7 @@ env:
   UPLOAD_RELEASE: ${{ github.event.inputs.upload_release || 'true' }}
   APPLY_OPTIONAL_PATCHES: ${{ github.event.inputs.apply_optional_patches || 'false' }}
   TARGET_DEVICE: ${{ github.event.inputs.device || 'fiberhome_hg5585f-cu' }}
+  NPU_LUCI_REF: ${{ github.event.inputs.npu_luci_ref || 'main' }}
 
 jobs:
   build:
@@ -105,7 +112,7 @@ jobs:
               libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev \
               libtool libyaml-dev lld llvm ninja-build p7zip-full pahole patch pkgconf \
               python3 python3-docutils python3-pip python3-ply python3-pyelftools \
-              qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo \
+              qemu-utils ring scons squashfs-tools subversion swig texinfo \
               uglifyjs unzip wget xmlto xxd zlib1g-dev zstd && exit 0
             echo "apt-get attempt $attempt failed, retrying..." >&2
             sleep 5

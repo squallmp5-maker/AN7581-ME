@@ -8,6 +8,8 @@
 #   - 下列包不在官方 feed，从上游仓库选择性拉取（避免整仓 feed 开销）：
 #       * easytier / easytier-noweb / luci-app-easytier  (kenzok8/small-package)
 #       * ddnsto / luci-app-ddnsto                       (kenzok8/small-package)
+#   - luci-app-airoha-npu：上游内置 v1.0.1，这里替换为 Enceka 改进版
+#     （默认 main；可用 NPU_LUCI_REF 指定分支/tag，如 feature/realtime-ui）
 set -u
 
 PKG_DIR="package/custom"
@@ -36,6 +38,25 @@ if git clone --depth 1 -b main https://github.com/kenzok8/small-package.git "$KZ
   fi
 else
   echo "::warning::kenzok8/small-package 拉取失败，EasyTier / ddnsto 将不可用"
+fi
+
+# ---- Enceka 改进版 luci-app-airoha-npu：替换上游内置 package/luci-app-airoha-npu (v1.0.1) ----
+NPU_LUCI_REPO="${NPU_LUCI_REPO:-https://github.com/Enceka/luci-app-airoha-npu.git}"
+NPU_LUCI_REF="${NPU_LUCI_REF:-main}"
+NPU_TMP="$(mktemp -d)/luci-app-airoha-npu"
+if git clone --depth 1 -b "$NPU_LUCI_REF" "$NPU_LUCI_REPO" "$NPU_TMP" >/dev/null 2>&1; then
+  if [ -f "$NPU_TMP/Makefile" ]; then
+    NPU_SHA="$(git -C "$NPU_TMP" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    rm -rf package/luci-app-airoha-npu
+    mkdir -p package/luci-app-airoha-npu
+    cp -a "$NPU_TMP/." package/luci-app-airoha-npu/
+    rm -rf package/luci-app-airoha-npu/.git
+    echo "✅ luci-app-airoha-npu -> Enceka 版 ${NPU_LUCI_REF}@${NPU_SHA}（替换上游内置 v1.0.1）"
+  else
+    echo "::warning::Enceka/luci-app-airoha-npu（${NPU_LUCI_REF}）缺少 Makefile，保留上游内置版"
+  fi
+else
+  echo "::warning::Enceka/luci-app-airoha-npu（${NPU_LUCI_REF}）拉取失败，保留上游内置版"
 fi
 
 echo "diy-part1.sh 完成"
