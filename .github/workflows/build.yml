@@ -128,20 +128,6 @@ jobs:
           cd openwrt
           bash "$GITHUB_WORKSPACE/scripts/diy-part1.sh"
 
-      - name: Index local QModem feed
-        run: |
-          cd openwrt
-          QDIR="package/custom/qmodem-feed"
-          if [ -d "$QDIR/application/qmodem" ]; then
-            grep -q '^src-link qmodem-local ' feeds.conf.default || \
-              echo "src-link qmodem-local $(pwd)/$QDIR" >> feeds.conf.default
-            ./scripts/feeds update qmodem-local
-            ./scripts/feeds install -a -p qmodem-local
-            echo "✅ QModem feed 已索引"
-          else
-            echo "::warning::QModem feed 不存在，跳过索引"
-          fi
-
       - name: Restore build cache
         id: cache-restore
         if: (github.event.inputs.cache_mode || '使用缓存') != '不使用缓存'

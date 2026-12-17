@@ -1,6 +1,6 @@
 #!/bin/bash
 # diy-part1.sh — 拉取 AN7581-ME 需要的第三方软件包到 package/custom
-# 运行目录：上游源码根目录 (openwrt/)；时机：foeds install + 上游 customize.sh 之后、.config 之前。
+# 运行目录：上游源码根目录 (openwrt/)；时机：feeds install + 上游 customize.sh 之后、.config 之前。
 #
 # 说明：
 #   - PassWall / OpenClash / ddns-go / luci-app-dockerman 等由 ImmortalWrt feeds 提供，
@@ -8,7 +8,6 @@
 #   - 下列包不在官方 feed，从上游仓库选择性拉取（避免整仓 feed 开销）：
 #       * easytier / easytier-noweb / luci-app-easytier  (kenzok8/small-package)
 #       * ddnsto / luci-app-ddnsto                       (kenzok8/small-package)
-#       * QModem（整个仓库作为本地 feed，由 workflow 单独索引）
 set -u
 
 PKG_DIR="package/custom"
@@ -32,19 +31,6 @@ if git clone --depth 1 -b main https://github.com/kenzok8/small-package.git "$KZ
   fi
 else
   echo "::warning::kenzok8/small-package 拉取失败，EasyTier / ddnsto 将不可用"
-fi
-
-# ---- QModem：整个仓库作本地 feed（workflow 中追加 src-link 并 feeds install）----
-QMODEM_DIR="$PKG_DIR/qmodem-feed"
-if [ ! -d "$QMODEM_DIR/application/qmodem" ]; then
-  rm -rf "$QMODEM_DIR"
-  if git clone --depth 1 -b main https://github.com/FUjr/QModem.git "$QMODEM_DIR" >/dev/null 2>&1; then
-    echo "✅ qmodem feed -> $QMODEM_DIR"
-  else
-    echo "::warning::QModem 拉取失败，跳过"
-  fi
-else
-  echo "跳过 qmodem：已存在"
 fi
 
 echo "diy-part1.sh 完成"

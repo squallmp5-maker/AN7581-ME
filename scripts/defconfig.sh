@@ -37,7 +37,7 @@ grep -q '^CONFIG_LUCI_LANG_zh_Hans=y' .config || \
 
 # 关键软件（与 RTL9617C-ME 同款软件集）
 for p in luci-app-passwall luci-app-openclash easytier luci-app-easytier \
-         qmodem luci-app-qmodem-next kmod-wireguard wireguard-tools \
+         kmod-wireguard wireguard-tools \
          luci-proto-wireguard ddns-go luci-app-ddns-go ddnsto luci-app-ddnsto \
          luci-theme-argon htop; do
   if ! grep -q "^CONFIG_PACKAGE_${p}=y" .config; then

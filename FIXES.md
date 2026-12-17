@@ -61,8 +61,8 @@
 
 | 内容 | 来源 | 本仓库实现 | 说明 |
 |---|---|---|---|
-| 软件集对齐 RTL9617C-ME | 本仓库 | `configs/common.config` | PassWall/OpenClash 界面、QModem、ddns-go、ddnsto、WireGuard、EasyTier、Argon、htop、iperf3、ethtool 等；默认主题保留上游 MaoFan |
-| QModem 本地 feed | `FUjr/QModem` | `scripts/diy-part1.sh` + workflow 索引步骤 | 蜂窝模组管理（与 RTL9617C-ME 相同做法） |
+| 软件集对齐 RTL9617C-ME | 本仓库 | `configs/common.config` | PassWall/OpenClash 界面、ddns-go、ddnsto、WireGuard、EasyTier、Argon、htop、iperf3、ethtool 等；默认主题保留上游 MaoFan（QModem 按用户要求不纳入） |
+
 | EasyTier | `kenzok8/small-package` | `diy-part1.sh` + `common.config` | 用户态 Rust 预编译二进制，依赖 `kmod-tun` |
 | ddnsto | `kenzok8/small-package` | `diy-part1.sh` + `common.config` | 内网穿透（官方 feed 无） |
 | **Docker CE** | ImmortalWrt `packages/utils/dockerd` 等 | `configs/docker.config` + `configs/docker-kernel.config` + `prepare-config.sh` | `dockerd` + `docker` CLI + `luci-app-dockerman`；补 `CGROUP_DEVICE/FREEZER/NET_CLS_CGROUP/CGROUP_NET_PRIO`、`kmod-br-netfilter` 等；`BRIDGE_NETFILTER` 写入 target 内核配置 |
@@ -77,6 +77,7 @@
 | 项 | 说明 |
 |---|---|
 | RTL9617C 硬件专属包 | `luci-app-rtl9617c-qos-v2/pe/pon/fxs`、`kmod-rtl9617c-fxs` 等在 AN7581 上不存在，已从 RTL9617C-ME 软件集中剔除 |
+| QModem（第三方蜂窝模组管理） | 按用户要求不纳入；相关 config、`diy-part1.sh` 拉取与 workflow 本地 feed 索引均已删除 |
 | 3 款非 PON 路由器 | `quantum_q1000k-ubi`、`gemtek_w1700k-ubi`、`nokia_valyrian` 被上游刻意关闭，保持关闭 |
 | Docker 资源限制 | 多数机型 512MB RAM + 128MB 级 UBI 闪存；镜像必须外挂 USB 存储，容器需限内存（详见 README 第 5 节） |
 | 上游未实机验证的机型 | 上游 README 明确仅 HG5585F-CT 为主力实机验证，其余 11 款同批出包未实测 |
@@ -89,5 +90,5 @@
 - [`wuziwei/ponwrt-AN7581`](https://github.com/wuziwei/ponwrt-AN7581)（基线）、[`pbs05/ponwrt`](https://github.com/pbs05/ponwrt)（上游底座，基线为其 fork）
 - [`qwe-qaq/ponwrt`](https://github.com/qwe-qaq/ponwrt)：同为 `pbs05/ponwrt` 的 fork；其提交（`22661e0` HM2004-DU fttr0 MAC、`09c57c2` AN4475-G2 支持、`84139d7` HM2004-DU DTS 拆分/no-fttr、`49b6ce8` MT7916 WED/NPU 与 fullcone 修复等）已并入基线历史，随编译自动纳入
 - 社区 PR/作者：`Enceka`、`excelwang`、`shb110119`、`yomiel-s`、`LazuliKao/qwe-qaq`、`huladabang`、`ztb666ai`、`NNdroid`、`oenhu`、`1018ji`、`legna05`、`OpenONU` 等
-- 第三方包：`kenzok8/small-package`、`FUjr/QModem`、ImmortalWrt `packages/luci`
+- 第三方包：`kenzok8/small-package`、ImmortalWrt `packages/luci`
 - 编译模板与软件集：`squallmp5-maker/RTL9617C-ME`、`luxinxin0378-create/rtl9617c-youhua`

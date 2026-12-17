@@ -49,7 +49,6 @@ AN7581 平台的社区固件修复集中在 `wuziwei/ponwrt-AN7581`（内置 pbs
 | 官方 feeds | `immortalwrt/packages`、`immortalwrt/luci`、`openwrt/routing`、`openwrt/telephony`、`openwrt/video` | 由上游 `feeds.conf.default` 提供 |
 | PON 驱动/用户态 | `pbs05/openwrt-pon-drivers`、`pbs05/openwrt-pon-userspace` | PON MAC/OLT 兼容 |
 | 第三方软件包 | [`kenzok8/small-package`](https://github.com/kenzok8/small-package) | EasyTier（`easytier`/`easytier-noweb`/`luci-app-easytier`）、`ddnsto`/`luci-app-ddnsto` |
-| 第三方软件包 | [`FUjr/QModem`](https://github.com/FUjr/QModem) | QModem 蜂窝模组管理（本地 feed 索引） |
 | 编译模板参考 | `luxinxin0378-create/rtl9617c-youhua`、`Q3Qiii` 等 | 脚本与缓存结构沿用 RTL9617C-ME 的工程做法 |
 
 PassWall、OpenClash、ddns-go、luci-app-dockerman 等由 ImmortalWrt feeds 直接提供，无需额外拉取。
@@ -62,7 +61,6 @@ PassWall、OpenClash、ddns-go、luci-app-dockerman 等由 ImmortalWrt feeds 直
 |---|---|
 | 代理界面 | PassWall（含 Xray 核心）+ OpenClash 界面；其余代理核心显式关闭控制体积 |
 | 组网 / 远程 | WireGuard（kmod + tools + LuCI）、EasyTier（kenzok8）、ddns-go、ddnsto |
-| 蜂窝 / 模组 | QModem（含 `luci-app-qmodem-next`，默认 generic-qmi-wwan） |
 | 系统监控 | autocore、htop、iperf3、ethtool |
 | 主题 | Argon（已安装可切换；**默认主题仍为上游 MaoFan**，不覆盖上游默认） |
 | 网络工具 | kmod-nf-flow、kmod-nft-offload、kmod-tun、ip-full、curl、mtr-nojson、iw、wget-ssl |
@@ -116,7 +114,7 @@ PassWall、OpenClash、ddns-go、luci-app-dockerman 等由 ImmortalWrt feeds 直
 │   ├── docker-kernel.config           # 无 KERNEL_* 符号的内核项（BRIDGE_NETFILTER 等）
 │   └── ucode/mac80211.uc              # 默认 SSID 按型号命名 + 国家码 CN（编译期固化）
 ├── scripts/
-│   ├── diy-part1.sh                   # 拉 kenzok8（easytier/ddnsto）与 QModem
+│   ├── diy-part1.sh                   # 拉 kenzok8（easytier/ddnsto）
 │   ├── diy-part2.sh                   # 时区/NTP、SSID、版本信息固化
 │   ├── prepare-config.sh              # 合并上游 config + 本仓库 config + 内核补丁
 │   └── defconfig.sh                   # make defconfig + 校验机型/关键包/Docker
@@ -152,12 +150,6 @@ bash ./scripts/customize.sh
 export GITHUB_WORKSPACE="$(cd ../AN7581-ME && pwd)"
 export BUILD_DIR="$PWD"
 bash "$GITHUB_WORKSPACE/scripts/diy-part1.sh"
-
-# 索引本地 QModem feed
-if [ -d package/custom/qmodem-feed/application/qmodem ]; then
-  echo "src-link qmodem-local $(pwd)/package/custom/qmodem-feed" >> feeds.conf.default
-  ./scripts/feeds update qmodem-local && ./scripts/feeds install -a -p qmodem-local
-fi
 
 bash "$GITHUB_WORKSPACE/scripts/prepare-config.sh"
 bash "$GITHUB_WORKSPACE/scripts/defconfig.sh" "$PWD"
